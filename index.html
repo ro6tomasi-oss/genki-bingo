@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>みんなのげんき食堂 クリスマス会 ビンゴ大会</title>
+<style>
+  :root {
+    --xmas-red: #c02425;
+    --xmas-dark-red: #8a1415;
+    --xmas-green: #165b33;
+    --xmas-dark-green: #0b3b20;
+    --xmas-gold: #f8b229;
+    --xmas-cream: #fffdf5;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+    background: radial-gradient(circle at top, var(--xmas-green) 0%, var(--xmas-dark-green) 100%);
+    color: var(--xmas-cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 雪のアニメーション */
+  .snowflake {
+    position: fixed;
+    top: -10px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1em;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(105vh);
+    }
+  }
+
+  .container {
+    width: 100%;
+    max-width: 600px;
+    padding: 14px 16px 32px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ヘッダー */
+  header {
+    text-align: center;
+    margin-bottom: 14px;
+    width: 100%;
+  }
+
+  .org-name {
+    display: inline-block;
+    background: var(--xmas-red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.35rem;
+    padding: 6px 20px;
+    border-radius: 26px;
+    border: 3px solid var(--xmas-gold);
+    letter-spacing: 0.06em;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+
+  h1 {
+    margin: 10px 0 0;
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--xmas-gold);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    letter-spacing: 0.03em;
+  }
+
+  /* 抽選ディスプレイ */
+  .machine-box {
+    width: 100%;
+    background: var(--xmas-cream);
+    border: 5px solid var(--xmas-gold);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #555;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .sound-btn {
+    background: #eee;
+    border: 1px solid #ccc;
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+  }
+
+  .sound-btn.active {
+    background: var(--xmas-green);
+    color: #fff;
+    border-color: var(--xmas-green);
+  }
+
+  .number-display {
+    height: 185px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(180deg, #fff 0%, #f4efe1 100%);
+    border-radius: 16px;
+    border: 2px dashed #d8c8a0;
+    margin-bottom: 14px;
+    position: relative;
+    padding-top: 4px;
+  }
+
+  .bingo-letter {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: var(--xmas-green);
+    letter-spacing: 0.18em;
+    line-height: 1.1;
+    min-height: 2.3rem;
+    margin-bottom: 2px;
+  }
+
+  .current-number {
+    font-size: 6.4rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--xmas-red);
+    text-shadow: 3px 3px 0px rgba(248, 178, 41, 0.5);
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .current-number.pop {
+    transform: scale(1.18);
+  }
+
+  .current-number.ready {
+    font-size: 2.3rem;
+    color: var(--xmas-green);
+    text-shadow: none;
+  }
+
+  /* 抽選ボタン */
+  .draw-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(180deg, #e03435 0%, var(--xmas-red) 100%);
+    border: none;
+    border-bottom: 5px solid var(--xmas-dark-red);
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(192, 36, 37, 0.4);
+    transition: transform 0.08s;
+  }
+
+  .draw-btn:active {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+  }
+
+  .draw-btn:disabled {
+    background: #999;
+    border-bottom-color: #666;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* 直近の履歴 */
+  .recent-box {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .recent-label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--xmas-gold);
+    white-space: nowrap;
+  }
+
+  .recent-list {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .recent-ball {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--xmas-cream);
+    color: var(--xmas-red);
+    font-weight: 900;
+    font-size: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid var(--xmas-gold);
+    flex-shrink: 0;
+  }
+
+  .recent-ball:first-child {
+    background: var(--xmas-gold);
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  /* 1〜75一覧ボード */
+  .board-box {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .board-header {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 1.35rem;
+    color: var(--xmas-gold);
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .board-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cell {
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.45);
+    border-radius: 8px;
+    padding: 6px 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.25s;
+  }
+
+  .cell.drawn {
+    background: var(--xmas-cream);
+    color: var(--xmas-red);
+    font-weight: 900;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    border: 1px solid var(--xmas-gold);
+  }
+
+  .cell.latest {
+    background: var(--xmas-red);
+    color: #fff;
+    border: 2px solid var(--xmas-gold);
+    transform: scale(1.06);
+  }
+
+  /* フッター操作 */
+  .footer-controls {
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="org-name">🎅 みんなのげんき食堂 🎄</div>
+    <h1>クリスマス会 ビンゴ大会</h1>
+  </header>
+
+  <div class="machine-box">
+    <div class="status-bar">
+      <span id="countText">出た数: 0 / 75</span>
+      <button id="soundToggle" class="sound-btn active">🔊 音 ON</button>
+    </div>
+
+    <div class="number-display">
+      <div id="bingoLetter" class="bingo-letter"></div>
+      <div id="currentNumber" class="current-number ready">スタート！</div>
+    </div>
+
+    <button id="drawBtn" class="draw-btn">🎁 数字を引く！</button>
+  </div>
+
+  <div class="recent-box">
+    <span class="recent-label">直近の番号▶</span>
+    <div id="recentList" class="recent-list">
+      <span style="font-size:0.8rem; opacity:0.7;">まだ出ていません</span>
+    </div>
+  </div>
+
+  <div class="board-box">
+    <div class="board-header">
+      <div>B</div><div>I</div><div>N</div><div>G</div><div>O</div>
+    </div>
+    <div id="boardGrid" class="board-grid"></div>
+  </div>
+
+  <div class="footer-controls">
+    <button id="resetBtn" class="reset-btn">🔄 最初からやり直す（リセット）</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'genki_shokudo_xmas_bingo_v1';
+  let drawnNumbers = [];
+  let isRolling = false;
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  const currentNumberEl = document.getElementById('currentNumber');
+  const bingoLetterEl = document.getElementById('bingoLetter');
+  const drawBtn = document.getElementById('drawBtn');
+  const countText = document.getElementById('countText');
+  const recentList = document.getElementById('recentList');
+  const boardGrid = document.getElementById('boardGrid');
+  const soundToggle = document.getElementById('soundToggle');
+  const resetBtn = document.getElementById('resetBtn');
+
+  // 雪を降らせる演出
+  function createSnow() {
+    const flakes = ['❄', '❅', '❆', '•'];
+    for (let i = 0; i < 18; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.animationDuration = (Math.random() * 5 + 6) + 's';
+      flake.style.animationDelay = (Math.random() * 5) + 's';
+      flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+      document.body.appendChild(flake);
+    }
+  }
+
+  // Web Audio API 効果音
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTickSound() {
+    if (!soundEnabled) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
+  }
+
+  function playWinSound() {
+    if (!soundEnabled) return;
+    initAudio();
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // ド・ミ・ソ・高いド
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      const startTime = audioCtx.currentTime + idx * 0.08;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.2, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 0.45);
+    });
+  }
+
+  // BINGOのアルファベット判定
+  function getBingoLetter(num) {
+    if (num <= 15) return 'B';
+    if (num <= 30) return 'I';
+    if (num <= 45) return 'N';
+    if (num <= 60) return 'G';
+    return 'O';
+  }
+
+  // 1〜75ボード生成
+  function buildBoard() {
+    boardGrid.innerHTML = '';
+    for (let col = 0; col < 5; col++) {
+      const colDiv = document.createElement('div');
+      colDiv.className = 'board-col';
+      for (let row = 1; row <= 15; row++) {
+        const num = col * 15 + row;
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.id = `cell-${num}`;
+        cell.textContent = num;
+        colDiv.appendChild(cell);
+      }
+      boardGrid.appendChild(colDiv);
+    }
+  }
+
+  // 画面更新
+  function updateUI() {
+    countText.textContent = `出た数: ${drawnNumbers.length} / 75`;
+
+    // ボード更新
+    for (let i = 1; i <= 75; i++) {
+      const cell = document.getElementById(`cell-${i}`);
+      cell.classList.remove('drawn', 'latest');
+      if (drawnNumbers.includes(i)) {
+        cell.classList.add('drawn');
+      }
+    }
+
+    if (drawnNumbers.length > 0) {
+      const latest = drawnNumbers[drawnNumbers.length - 1];
+      const latestCell = document.getElementById(`cell-${latest}`);
+      if (latestCell) latestCell.classList.add('latest');
+
+      currentNumberEl.classList.remove('ready');
+      currentNumberEl.textContent = latest;
+      bingoLetterEl.textContent = `— ${getBingoLetter(latest)} —`;
+
+      // 直近履歴（新しい順）
+      recentList.innerHTML = '';
+      const reversed = [...drawnNumbers].reverse().slice(0, 10);
+      reversed.forEach(num => {
+        const ball = document.createElement('div');
+        ball.className = 'recent-ball';
+        ball.textContent = num;
+        recentList.appendChild(ball);
+      });
+    } else {
+      currentNumberEl.classList.add('ready');
+      currentNumberEl.textContent = 'スタート！';
+      bingoLetterEl.textContent = '';
+      recentList.innerHTML = '<span style="font-size:0.8rem; opacity:0.7;">まだ出ていません</span>';
+    }
+
+    if (drawnNumbers.length >= 75) {
+      drawBtn.disabled = true;
+      drawBtn.textContent = '🎉 すべての数字が出ました！';
+    } else {
+      drawBtn.disabled = false;
+      drawBtn.textContent = '🎁 数字を引く！';
+    }
+  }
+
+  // 保存と読み込み
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnNumbers));
+  }
+
+  function loadState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        drawnNumbers = JSON.parse(saved);
+      } catch (e) {
+        drawnNumbers = [];
+      }
+    }
+  }
+
+  // 抽選処理
+  drawBtn.addEventListener('click', () => {
+    if (isRolling || drawnNumbers.length >= 75) return;
+    isRolling = true;
+    drawBtn.disabled = true;
+    currentNumberEl.classList.remove('ready', 'pop');
+
+    const remaining = [];
+    for (let i = 1; i <= 75; i++) {
+      if (!drawnNumbers.includes(i)) remaining.push(i);
+    }
+    const targetNum = remaining[Math.floor(Math.random() * remaining.length)];
+
+    let ticks = 0;
+    const maxTicks = 18;
+    const interval = setInterval(() => {
+      const dummy = remaining[Math.floor(Math.random() * remaining.length)];
+      currentNumberEl.textContent = dummy;
+      bingoLetterEl.textContent = `— ${getBingoLetter(dummy)} —`;
+      playTickSound();
+      ticks++;
+
+      if (ticks >= maxTicks) {
+        clearInterval(interval);
+        drawnNumbers.push(targetNum);
+        saveState();
+        updateUI();
+        currentNumberEl.classList.add('pop');
+        playWinSound();
+        isRolling = false;
+      }
+    }, 65);
+  });
+
+  // 音切り替え
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+      initAudio();
+      soundToggle.textContent = '🔊 音 ON';
+      soundToggle.classList.add('active');
+    } else {
+      soundToggle.textContent = '🔇 音 OFF';
+      soundToggle.classList.remove('active');
+    }
+  });
+
+  // リセット
+  resetBtn.addEventListener('click', () => {
+    if (drawnNumbers.length === 0) return;
+    if (confirm('これまでの履歴を消して、最初からやり直しますか？')) {
+      drawnNumbers = [];
+      saveState();
+      updateUI();
+    }
+  });
+
+  // 初期化
+  createSnow();
+  buildBoard();
+  loadState();
+  updateUI();
+</script>
+</body>
+</html>
